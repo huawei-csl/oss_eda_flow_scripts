@@ -1,0 +1,25 @@
+package:
+  name: mydesign_comb
+  authors:
+    - "Maxence Bouvier"
+
+# dependencies:
+
+export_include_dirs:
+  - test
+
+sources:
+  - target: rtl
+    files:
+    # Level 1
+    - hw/mydesign/hdl/mydesign_top.v
+    # Level 2
+    - hw/mydesign/hdl/mydesign_chip.sv
+  - target: original
+    files:
+      # 
+      - hw/mydesign/hdl/mydesign_comb.v
+  - target: mockturtle
+    files:
+      - synth/out/mydesign_mockturtle_cleaned.v
+      

@@ -1,0 +1,22 @@
+# read design 
+read_verilog ../pickle/mydesign_sv2v.v
+
+# generic synthesis
+hierarchy -check -top int_adder_top__16529976807439314866
+synth -top int_adder_top__16529976807439314866
+flatten
+splitnets -ports -format __v
+opt
+
+# mapping to cells defined in liberty format
+dfflibmap -liberty ../sky130/pdk/libraries/sky130_fd_sc_hd/latest/timing/sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty ../sky130/pdk/libraries/sky130_fd_sc_hd/latest/timing/sky130_fd_sc_hd__tt_025C_1v80.lib
+clean -purge
+
+# write synthesized design
+write_verilog out/mydesign_minex_sky130.v
+stat
+
+# visualize design
+select int_adder_top__16529976807439314866
+show -colors -width -long -prefix out/mydesign_visualize_minex_sky130 -format png

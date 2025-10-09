@@ -1,0 +1,52 @@
+
+# https://stackoverflow.com/questions/41948709/combinatorial-synthesis-better-technology-mapping-results
+
+yosys read_liberty -lib ../ihp130/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+yosys read_verilog ../pickle/mydesign_sv2v.v
+yosys hierarchy -check -top int_adder_top__16529976807439314866
+yosys proc
+yosys opt
+yosys memory
+yosys opt
+yosys fsm -norecode
+yosys opt
+yosys flatten -noscopeinfo
+yosys opt
+yosys clean -purge
+yosys techmap
+yosys opt
+
+yosys splitnets -ports -format __v
+yosys rename -wire -suffix _reg t:*DFF*
+yosys autoname t:*DFF* %n
+
+yosys dfflibmap -liberty ../ihp130/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib
+
+# ABC pass
+yosys abc -liberty ../ihp130/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -script scripts/minimum_scripts/abc.script -D 1000
+yosys opt
+yosys proc
+yosys opt
+yosys clean -purge
+
+yosys hilomap -hicell sg13g2_tiehi Y -locell LIB_TIELO sg13g2_tielo
+
+# final reports
+file mkdir reports
+yosys tee -q -o "reports/mydesign_synth.rpt" check 
+yosys tee -q -o "reports/mydesign_area_logic.rpt" stat -top int_adder_top__16529976807439314866 -liberty ../ihp130/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -tech cmos
+yosys tee -q -o "reports/mydesign_area_logic.rpt.json" stat -top int_adder_top__16529976807439314866 -liberty ../ihp130/pdk/ihp-sg13g2/libs.ref/sg13g2_stdcell/lib/sg13g2_stdcell_typ_1p20V_25C.lib -tech cmos -json
+
+# final netlist
+file mkdir out
+yosys write_verilog -noattr -noexpr -nohex -nodec out/mydesign_yosys.v
+
+# visualize results
+yosys select int_adder_top__16529976807439314866
+yosys show -colors -width -long -prefix out/mydesign_visualize -format png
+
+yosys stat
+
+set path [file tail [pwd]]
+puts "Synthesized file written to $path/out/mydesign_yosys.v"
+puts " "

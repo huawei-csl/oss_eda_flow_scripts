@@ -1,0 +1,21 @@
+pickle
+.bender
+
+Bender.lock
+Bender.yml
+
+*.f
+synth/*.pdf
+*.png
+
+# Simulation Output
+*.vcd
+__pycache__
+sim_build
+**db.csv
+**_db
+results.xml
+
+*.log
+
+!logo.png

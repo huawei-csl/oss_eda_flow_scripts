@@ -1,0 +1,12 @@
+# 
+# 
+# 
+# 
+# 
+# 
+
+script scripts/init_tech.ys
+read_verilog out/mydesign_yosys.v
+
+select int_adder_top__16529976807439314866
+show -colors -width -long -prefix out/mydesign_visualize -format png

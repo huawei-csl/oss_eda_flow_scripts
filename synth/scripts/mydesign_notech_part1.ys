@@ -1,0 +1,40 @@
+
+# https://stackoverflow.com/questions/41948709/combinatorial-synthesis-better-technology-mapping-results
+
+file mkdir out reports
+
+yosys read_verilog ../pickle/mydesign_sv2v.v
+yosys synth -noabc
+yosys tee -q -o "reports/mydesign_synth_step_0.rpt" stat -top mydesign_comb -tech cmos
+yosys synth 
+yosys abc -fast
+yosys abc 
+yosys abc 
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc
+yosys abc -g "AND"
+yosys clean -purge
+
+yosys tee -q -o "reports/mydesign_synth_step_1.rpt" stat -top mydesign_comb -tech cmos
+
+yosys splitnets -ports -format __v
+yosys rename -wire -suffix _reg t:*DFF*
+yosys autoname t:*DFF* %n
+
+# Convert to AIG
+yosys aigmap
+yosys opt -full
+yosys async2sync
+yosys dfflegalize
+yosys write_aiger -zinit -map out/aiger_map.aig out/mydesign_yosys.aig
+yosys tee -q -o "reports/mydesign_synth_step_2.rpt" stat -top mydesign_comb -tech cmos
+
